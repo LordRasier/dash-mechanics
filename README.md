@@ -4,7 +4,7 @@
 
 > Inspired by [Daniel Davis’s animated breakdown of dash mechanics](https://www.linkedin.com/feed/update/urn:li:activity:7539063683952463872/). Each example below was built and animated in Blender for this project.
 
-**v0.1** · [Gallery](#gallery-of-15-dash-techniques) · [Install](#install) · [Try a prompt](#try-a-prompt) · [Text walkthrough](skills/dash-mechanics/references/study.md) · [MIT License](LICENSE)
+**v0.1** · [Gallery](#gallery-of-15-dash-techniques) · [Play Dash Lab](#interactive-demo) · [Blender](#blender-studies) · [Install](#install) · [Try a prompt](#try-a-prompt) · [Text walkthrough](skills/dash-mechanics/references/study.md) · [MIT License](LICENSE)
 
 ## Wall sliding at half speed
 
@@ -13,6 +13,14 @@
 Follow the bend in the green line. The cube loses the part of its motion that pushes into the wall. It keeps the part that runs along the wall. The shell compresses on contact and reaches 155% of its resting length 100 ms later. The collision shape stays fixed.
 
 [Build the slide](skills/dash-mechanics/references/contact.md#04-wall-sliding) · [Use the Blender poses](skills/dash-mechanics/references/feedback.md#wall-contact-poses) · [Normal and slow replay · MP4](media/Wall-Sliding.mp4)
+
+## Interactive demo
+
+Download [Dash Lab](demo/index.html) with **Download raw file** or open `demo/index.html` from the extracted repository. The page runs offline in a WebGL 2 browser.
+
+Pause **Wall sliding** at 0.66 s, then scrub to 0.73 s. Press **E** to compare the compressed and stretched silhouettes with the original cube while the movement stays fixed. Choose **Speed comparison** to race three curves over the same distance.
+
+[Controls and source guide](demo/README.md)
 
 ## Gallery of 15 dash techniques
 
@@ -110,6 +118,20 @@ Use $dash-mechanics to review this clip frame by frame. Identify the
 first airborne pose, refill cue and second burst. Mark which input and
 damage rules cannot be inferred from the footage.
 ```
+
+## Blender studies
+
+Run from the repository root with Blender 5.2.3 LTS on your PATH. Choose a new output filename for each build.
+
+```sh
+blender --background --factory-startup -noaudio --python-exit-code 1 --python tools/blender/dash/build.py -- --output Dash-Mechanics.blend
+```
+
+Choose scene **00** for the board, **01–15** for the individual studies or **16** for the close-up. The loop runs for 160 frames at 50 fps. In the wall study, compare contact at frame 43 with the stretch at frame 48.
+
+## Verification and packaging
+
+The [maintainer guide](tests/README.md) covers the demo, Blender checks and standalone ZIP. The [verification workflow](.github/workflows/verify.yml) runs these checks before packaging. Only `skills/dash-mechanics/` belongs in the installation.
 
 ## Acknowledgments
 

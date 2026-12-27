@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Dash Lab · Motion studies</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #101c27;
+        --lime: #ceff49;
+        --muted: #adbfcb;
+        --line: #3d4b56;
+        --pad: clamp(18px, 3vw, 60px);
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: #fff;
+        font:
+          600 15px 'Segoe UI',
+          Arial,
+          sans-serif;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        overflow: hidden;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        accent-color: var(--lime);
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: 0;
+        padding: 0;
+        background: none;
+        color: inherit;
+        white-space: nowrap;
+      }
+      button:hover {
+        filter: brightness(1.08);
+      }
+      button:active,
+      .down {
+        transform: translateY(1px);
+        filter: brightness(0.88);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #fc8a48;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex: none;
+      }
+      #stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        isolation: isolate;
+        overflow: hidden;
+        background: #80cdf9;
+        touch-action: none;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+      }
+      #sky {
+        z-index: -3;
+      }
+      #stage:after {
+        content: '';
+        pointer-events: none;
+        position: absolute;
+        inset: 68% 0 0;
+        background: linear-gradient(transparent, #0c263968 49%, #091e2de8);
+        z-index: -1;
+      }
+      header,
+      .row,
+      .cluster,
+      .hud,
+      .metrics,
+      .tools,
+      .transport,
+      .controls,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .hud,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        position: absolute;
+        inset: clamp(17px, 3.5vh, 45px) var(--pad) auto;
+        color: var(--ink);
+      }
+      .logo,
+      .metric b,
+      #feedback strong {
+        font-family: Impact, 'Arial Black', sans-serif;
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(26px, 2.4vw, 40px);
+        padding: 8px 16px;
+        transform: skew(-12deg);
+        background: #fffffff0;
+        border-radius: 5px;
+        box-shadow: 0 5px 20px #17466110;
+      }
+      .logo i {
+        width: 25px;
+        height: 0.81em;
+        display: block;
+        transform: skew(-12deg);
+        background: linear-gradient(
+          90deg,
+          var(--ink) 0 14%,
+          transparent 14% 24%,
+          var(--ink) 24% 49%,
+          transparent 49% 59%,
+          #ff6b25 59% 100%
+        );
+      }
+      .cluster,
+      .round {
+        background: #ffffffe0;
+        border: 1px solid #fff9;
+        box-shadow: 0 3px 9px #14304b09;
+        border-radius: 30px;
+        padding: 4px;
+      }
+      .cluster {
+        gap: 0;
+      }
+      .cluster button {
+        height: 34px;
+        min-width: 61px;
+        border-radius: 23px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .cluster button[aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+      }
+      .round {
+        width: 44px;
+        height: 44px;
+      }
+      .round:hover,
+      .cluster button:hover:not([aria-pressed='true']) {
+        background: white;
+      }
+      .hud {
+        position: absolute;
+        inset: auto var(--pad) 24px;
+        align-items: end;
+        text-shadow: 0 2px 6px #00132144;
+      }
+      .metrics {
+        gap: clamp(20px, 3vw, 64px);
+      }
+      .metric {
+        display: grid;
+        gap: 4px;
+      }
+      .metric b {
+        font-size: clamp(32px, 3.8vw, 68px);
+        transform: skew(-9deg);
+        font-variant-numeric: tabular-nums;
+      }
+      .metric small,
+      .micro,
+      #stamp,
+      .category,
+      .phase,
+      .tag {
+        font:
+          700 12px/1.3 Consolas,
+          monospace;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .metric small {
+        color: #eef8ff;
+      }
+      .cell {
+        width: 24px;
+        height: 13px;
+        background: #ffffff40;
+        display: inline-block;
+        transform: skew(-15deg);
+        margin-left: 5px;
+      }
+      .cell.on {
+        background: var(--lime);
+      }
+      #charge {
+        text-align: right;
+        display: grid;
+        gap: 9px;
+      }
+      #hint {
+        position: absolute;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 14px;
+        text-align: center;
+        padding: 9px 15px;
+        border-radius: 7px;
+        background: #0b1b28ce;
+        max-width: 48%;
+        width: max-content;
+        line-height: 1.4;
+        pointer-events: none;
+      }
+      #feedback {
+        position: absolute;
+        top: 19%;
+        left: 50%;
+        transform: translateX(-50%) skew(-8deg);
+        background: var(--ink);
+        padding: 12px 22px;
+        text-align: center;
+        border-radius: 8px;
+      }
+      #feedback strong {
+        font-size: 29px;
+        color: var(--lime);
+      }
+      #feedback div {
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      #status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        color: #0b2435;
+        font: 700 12px Consolas;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      #status:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        box-shadow: 0 0 0 3px #ffffff73;
+        background: #156b5c;
+        border-radius: 50%;
+      }
+      .topmark {
+        display: grid;
+        justify-items: start;
+      }
+      header {
+        align-items: flex-start;
+      }
+      #hudtags {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .tag {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+        letter-spacing: 0.7px;
+        border-radius: 4px;
+        color: #fff;
+        background: #101c27ed;
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+      .tag i {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 7px;
+        border-radius: 2px;
+      }
+      footer {
+        padding: 16px var(--pad) max(18px, env(safe-area-inset-bottom));
+        background: #101922;
+        display: grid;
+        gap: 16px;
+      }
+      .transport {
+        gap: 14px;
+      }
+      .transport button,
+      .square {
+        height: 36px;
+        min-width: 36px;
+        border-radius: 9px;
+        color: #e4eef6;
+      }
+      .transport button:hover,
+      .square:hover {
+        background: #31404c;
+      }
+      .transport #pause {
+        background: var(--lime);
+        color: var(--ink);
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+      }
+      .transport button[aria-pressed='true'],
+      .square[aria-pressed='true'] {
+        color: var(--lime);
+      }
+      input[type='range'] {
+        margin: 0;
+        height: 30px;
+        min-width: 0;
+        width: 100%;
+        appearance: none;
+        background: transparent;
+      }
+      input[type='range']::-webkit-slider-runnable-track {
+        height: 5px;
+        background: linear-gradient(to right, var(--lime) var(--pct), #43515e var(--pct));
+        border-radius: 3px;
+      }
+      input[type='range']::-webkit-slider-thumb {
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        margin-top: -4.5px;
+        border-radius: 50%;
+        background: var(--lime);
+        box-shadow: 0 1px 4px #08132477;
+      }
+      #seek {
+        flex: 1;
+      }
+      #stamp {
+        color: var(--muted);
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      #clock {
+        color: white;
+      }
+      #rate {
+        font-weight: 700;
+        width: 54px;
+        font-variant-numeric: tabular-nums;
+      }
+      .controls {
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .tools {
+        gap: 8px;
+      }
+      #picker,
+      .square,
+      #play,
+      .action,
+      #defaults {
+        height: 48px;
+        border-radius: 10px;
+        padding: 0 16px;
+        background: #22303c;
+        border: 1px solid #3f4f5d;
+      }
+      #picker {
+        width: clamp(222px, 20vw, 300px);
+        justify-content: start;
+        text-align: left;
+      }
+      #picker svg:last-child {
+        margin-left: auto;
+        width: 16px;
+      }
+      #picker svg:first-child {
+        color: var(--lime);
+      }
+      .square {
+        width: 48px;
+        padding: 0;
+      }
+      #play {
+        background: var(--lime);
+        color: var(--ink);
+        font-weight: 800;
+        padding: 0 25px;
+        border: 0;
+        min-width: 145px;
+      }
+      .action {
+        height: 40px;
+        padding: 0 9px;
+        border: none;
+        background: transparent;
+        font-size: 13px;
+      }
+      kbd {
+        font: bold 12px Consolas;
+        padding: 6px;
+        min-width: 30px;
+        display: inline-grid;
+        place-items: center;
+        background: #25323e;
+        border: 1px solid #51606c;
+        border-bottom-width: 3px;
+        border-radius: 6px;
+      }
+      .action.down kbd,
+      .action:active kbd {
+        background: var(--lime);
+        color: var(--ink);
+      }
+      #manual {
+        gap: 4px;
+        touch-action: none;
+      }
+      #manual button {
+        touch-action: none;
+      }
+      .mode {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .mode svg {
+        color: var(--lime);
+      }
+      dialog {
+        background: #101b26f7;
+        color: white;
+        border: 1px solid #465968;
+        box-shadow: 0 18px 100px #08202e47;
+        border-radius: 19px;
+        max-height: 90dvh;
+        padding: 24px;
+        width: min(680px, 94vw);
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: #04182a55;
+        backdrop-filter: blur(4px);
+      }
+      h2 {
+        margin: 0;
+        font-size: 23px;
+        letter-spacing: -0.6px;
+      }
+      .category {
+        color: var(--muted);
+        margin: 16px 0 8px;
+      }
+      #groups {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 18px;
+      }
+      #groups button {
+        display: flex;
+        justify-content: flex-start;
+        text-align: left;
+        width: 100%;
+        border-radius: 7px;
+        padding: 9px 8px;
+        gap: 12px;
+        font-size: 15px;
+      }
+      #groups button:hover {
+        background: #ffffff12;
+      }
+      #groups button[aria-pressed='true'] {
+        background: #caff4320;
+        color: var(--lime);
+      }
+      #groups b {
+        font: bold 12px Consolas;
+        min-width: 18px;
+        color: #afc0ca;
+      }
+      #groups span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #settings {
+        width: min(430px, 93vw);
+      }
+      #settings label {
+        display: block;
+        margin-top: 16px;
+      }
+      #settings output {
+        color: var(--lime);
+        font: bold 15px Consolas;
+      }
+      #defaults {
+        height: 40px;
+        margin-top: 15px;
+      }
+      .note {
+        font-size: 13px;
+        color: #bacbd6;
+        line-height: 1.5;
+        margin: 15px 0 0;
+      }
+      #fail {
+        margin: 16vh auto;
+        padding: 25px;
+        color: black;
+        background: white;
+        max-width: 460px;
+      }
+      @media (max-width: 1080px) {
+        #manual {
+          gap: 2px;
+        }
+        .action {
+          gap: 4px;
+          padding: 0 4px;
+        }
+        .mode {
+          display: none;
+        }
+        #hint {
+          left: 55%;
+          max-width: 40%;
+          font-size: 13px;
+        }
+        .controls {
+          gap: 8px;
+        }
+        #play {
+          min-width: 114px;
+          padding: 0 14px;
+        }
+      }
+      @media (max-width: 860px) {
+        header {
+          inset: 15px 15px auto;
+        }
+        .logo {
+          font-size: 23px;
+          padding: 7px 11px;
+          gap: 7px;
+        }
+        .logo i {
+          width: 19px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        .cluster button {
+          min-width: 42px;
+          height: 28px;
+          font-size: 12px;
+        }
+        .round {
+          width: 38px;
+          height: 38px;
+        }
+        .hud {
+          bottom: 66px;
+        }
+        .metric b {
+          font-size: 35px;
+        }
+        #hint {
+          bottom: 12px;
+          width: 95%;
+          left: 50%;
+          max-width: 95%;
+          padding: 7px;
+          font-size: 13px;
+        }
+        .transport {
+          gap: 5px;
+        }
+        #stamp {
+          font-size: 12px;
+        }
+        footer {
+          padding: 10px 14px max(13px, env(safe-area-inset-bottom));
+          gap: 8px;
+        }
+        .controls {
+          flex-wrap: wrap;
+        }
+        #manual {
+          order: 4;
+          justify-content: space-evenly;
+          width: 100%;
+          gap: 7px;
+        }
+        .action {
+          flex: 1;
+          border: 1px solid #43515e;
+          background: #22303c;
+          padding: 0 7px;
+          height: 45px;
+        }
+        .action kbd {
+          border: 0;
+          background: transparent;
+          padding: 0;
+          min-width: 0;
+        }
+        .action span {
+          display: none;
+        }
+        .action[data-key='jump'] span,
+        .action[data-key='dash'] span {
+          display: inline;
+        }
+        .action[data-key='jump'] kbd,
+        .action[data-key='dash'] kbd {
+          display: none;
+        }
+        .action[data-key='dash'] {
+          background: #d0ff55;
+          color: #0c1722;
+        }
+        .square,
+        #play,
+        #picker {
+          height: 44px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 580px) {
+        :root {
+          --pad: 16px;
+        }
+        .cluster button {
+          min-width: 37px;
+        }
+        header {
+          inset-inline: 12px;
+        }
+        .cluster {
+          padding: 2px;
+        }
+        .round {
+          width: 34px;
+          height: 34px;
+        }
+        header svg {
+          width: 17px;
+          height: 17px;
+        }
+        .logo {
+          font-size: 20px;
+          padding: 7px 8px;
+        }
+        #status {
+          font-size: 10px;
+        }
+        #stamp {
+          width: 42px;
+          text-align: center;
+          font-size: 11px;
+        }
+        #stamp .total {
+          display: none;
+        }
+        .transport {
+          gap: 1px;
+        }
+        .transport button {
+          min-width: 30px;
+        }
+        #rate {
+          width: 41px;
+          font-size: 13px;
+        }
+        #picker {
+          min-width: 0;
+          flex: 1;
+          width: auto;
+          font-size: 13px;
+          padding: 0 9px;
+          gap: 6px;
+        }
+        #title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        #picker svg:first-child {
+          display: none;
+        }
+        .square {
+          width: 39px;
+          min-width: 38px;
+        }
+        #play {
+          min-width: 76px;
+          padding: 0 10px;
+          font-size: 13px;
+        }
+        #play svg {
+          display: none;
+        }
+        #groups {
+          grid-template-columns: 1fr;
+        }
+        dialog {
+          padding: 16px;
+        }
+        .controls {
+          gap: 6px;
+        }
+        .metric small,
+        .micro {
+          font-size: 10px;
+        }
+        .metric b {
+          font-size: 31px;
+        }
+        #manual {
+          gap: 4px;
+        }
+        #feedback strong {
+          font-size: 20px;
+        }
+        .hud {
+          bottom: 78px;
+        }
+      }
+      @media (max-height: 560px) and (orientation: landscape) {
+        header {
+          top: 8px;
+        }
+        .logo {
+          font-size: 19px;
+          padding: 5px 10px;
+        }
+        #status {
+          display: none;
+        }
+        .hud {
+          bottom: 10px;
+        }
+        .metric b {
+          font-size: 26px;
+        }
+        .metric small {
+          font-size: 10px;
+        }
+        #hint {
+          bottom: 6px;
+          width: 46%;
+          left: 55%;
+          font-size: 11px;
+          padding: 5px;
+        }
+        .action {
+          height: 35px;
+          padding: 0 6px;
+        }
+        .action span {
+          display: none;
+        }
+        .transport {
+          gap: 4px;
+        }
+        .controls {
+          flex-wrap: nowrap;
+          gap: 5px;
+        }
+        #manual {
+          order: 0;
+          width: auto;
+          gap: 3px;
+        }
+        footer {
+          padding: 5px 10px 7px;
+          gap: 3px;
+        }
+        .square,
+        #play,
+        #picker {
+          height: 36px;
+          font-size: 12px;
+          padding: 0 8px;
+        }
+        #picker {
+          width: 170px;
+        }
+        .square {
+          width: 34px;
+          min-width: 34px;
+        }
+        #play {
+          min-width: 85px;
+        }
+        .metric small {
+          letter-spacing: 0;
+        }
+        #feedback {
+          top: 14%;
+        }
+        #feedback strong {
+          font-size: 17px;
+        }
+      }
+      .logo,
+      .metric b,
+      #feedback strong {
+        font-weight: 400;
+        letter-spacing: 0.005em;
+      }
+      .metric b {
+        font-size: clamp(32px, 3.8vw, 68px);
+      }
+      #settings .note {
+        font-weight: 500;
+      }
+      @media (max-width: 580px) {
+        .metric b {
+          font-size: 30px;
+        }
+      }
+      @media (max-height: 560px) and (orientation: landscape) {
+        .metric b {
+          font-size: 26px;
+        }
+      }
+      #delta {
+        font: 700 13px Consolas;
+        color: #ecf7fc;
+        letter-spacing: 0.02em;
+      }
+      @media (max-width: 860px) {
+        .controls > .tools {
+          min-width: 0;
+          flex: 1;
+        }
+        .controls .square {
+          flex: none;
+        }
+        .controls #picker {
+          flex: 1;
+          min-width: 0;
+        }
+        #title {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+        #manual {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+      }
+      @media (max-height: 560px) and (orientation: landscape) {
+        .controls {
+          display: flex;
+        }
+        .controls > .tools {
+          flex: 0 1 266px;
+        }
+        #manual {
+          flex: 0 1 auto;
+        }
+        .controls #picker {
+          min-width: 70px;
+        }
+      }
+      @media (max-width: 375px) {
+        #play {
+          padding: 0 7px;
+        }
+        .controls {
+          gap: 5px;
+        }
+        .controls .square {
+          width: 35px;
+          min-width: 35px;
+        }
+        .tag {
+          font-size: 9px;
+          padding: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="stage">
+        <canvas id="sky"></canvas><canvas id="world" aria-label="Dash course"></canvas>
+        <div id="hudtags"></div>
+        <header>
+          <div class="topmark">
+            <div class="logo"><i></i>Dash Lab</div>
+            <div id="status">Auto demo</div>
+          </div>
+          <div class="tools">
+            <div class="cluster">
+              <button id="side" aria-pressed="false">Side</button
+              ><button id="three" aria-pressed="true">3D</button>
+            </div>
+            <button
+              id="restart"
+              class="round"
+              title="Restart (R)"
+              aria-label="Restart"
+              data-icon="restart"
+            ></button>
+            <button
+              id="tune"
+              class="round"
+              title="Tune dash (T)"
+              aria-label="Tune dash"
+              data-icon="tune"
+            ></button>
+          </div>
+        </header>
+        <div id="feedback" hidden role="status">
+          <strong></strong>
+          <div>Press R to retry</div>
+        </div>
+        <div class="hud">
+          <div class="metrics">
+            <div class="metric"><b id="distanceNow">0.0</b><small>Travel · m</small></div>
+            <div class="metric"><b id="speedNow">0.0</b><small>Speed · m/s</small></div>
+          </div>
+          <div id="charge">
+            <div id="bars"></div>
+            <span class="micro" id="state">Ready</span>
+          </div>
+        </div>
+        <div id="hint"></div>
+      </div>
+      <footer>
+        <div class="transport">
+          <button id="prev" title="Back 20 ms (,)" aria-label="Back 20 ms" data-icon="prev"></button>
+          <button id="pause" title="Pause (P)" aria-label="Pause" data-icon="pause"></button>
+          <button
+            id="next"
+            title="Forward 20 ms (.)"
+            aria-label="Forward 20 ms"
+            data-icon="next"
+          ></button>
+          <input
+            id="seek"
+            aria-label="Demo timeline"
+            type="range"
+            min="0"
+            max="2400"
+            step="5"
+            value="0"
+          />
+          <div id="stamp">
+            <span id="clock"></span><span class="total"> / <span id="total"></span></span>
+          </div>
+          <button id="rate" title="Playback speed">0.5×</button>
+        </div>
+        <div class="controls">
+          <div class="tools">
+            <button id="picker" aria-haspopup="dialog">
+              <span data-icon="stack"></span><span id="title">Alpine crossing</span
+              ><span data-icon="caret"></span>
+            </button>
+            <button
+              class="square"
+              id="fx"
+              aria-label="Toggle visual effects"
+              aria-pressed="true"
+              title="Visual effects (E)"
+              data-icon="spark"
+            ></button>
+            <button
+              class="square"
+              id="path"
+              aria-label="Toggle trajectory"
+              aria-pressed="true"
+              title="Trajectory (G)"
+              data-icon="path"
+            ></button>
+          </div>
+          <div class="row" id="manual" hidden>
+            <button class="action" data-key="left" aria-label="Move left"><kbd>←</kbd></button
+            ><button class="action" data-key="right" aria-label="Move right"><kbd>→</kbd></button>
+            <button class="action steer" data-key="up" aria-label="Steer away"><kbd>↑</kbd></button
+            ><button class="action steer" data-key="down" aria-label="Steer toward">
+              <kbd>↓</kbd>
+            </button>
+            <button class="action" data-key="jump"><kbd>W</kbd><span>Jump</span></button>
+            <button class="action" data-key="dash"><kbd>SPACE</kbd><span>Dash</span></button>
+          </div>
+          <div class="mode" id="guide">
+            <span data-icon="loop"></span><span id="delta">Auto demo</span>
+          </div>
+          <button id="play">
+            <span data-icon="play"></span><span id="playtext">Play course</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+    <dialog id="catalog">
+      <div class="line">
+        <h2>Dash studies</h2>
+        <button class="square" aria-label="Close" data-close data-icon="close"></button>
+      </div>
+      <div id="groups"></div>
+    </dialog>
+    <dialog id="settings">
+      <div class="line">
+        <h2>Tune dash</h2>
+        <button class="square" aria-label="Close" data-close data-icon="close"></button>
+      </div>
+      <div id="params"></div>
+      <div class="note">
+        Changes restart the trial. Curve strength affects fast start and fast finish. Extra glide
+        applies to momentum carry.
+      </div>
+      <button id="defaults">Restore defaults</button>
+    </dialog>
+    <div id="fail" hidden></div>
+    <script>
+      /*BUNDLE*/
+    </script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-# Dash Mechanics
+# ![Dash Mechanics by LordRasier](media/banner.png)
 
 **A Codex skill for designing, implementing and testing dashes in 2D and 3D games.** Explore 15 animated examples, from steering around a blocker to spending a second air dash.
 

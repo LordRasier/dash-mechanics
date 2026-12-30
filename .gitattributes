@@ -12,3 +12,5 @@ LICENSE text eol=lf
 *.gif binary
 *.mp4 binary
 /demo/index.html linguist-generated=true -diff
+/demo/Relay.html linguist-generated=true -diff
+*.jpg binary

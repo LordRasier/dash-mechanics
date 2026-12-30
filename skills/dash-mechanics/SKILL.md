@@ -4,42 +4,31 @@ description: "Trigger: game dash mechanics, wall sliding, air dash, dash jump, r
 license: "MIT"
 metadata:
   author: "LordRasier"
-  version: "0.1"
+  version: "1.0.0"
 ---
 
 # Dash Mechanics
 
-## Activation Contract
-
-Use for a burst of character movement, a named technique below or a dash reference. Identify whether the request concerns analysis, gameplay, animation or a combination. For a wall slide, distinguish redirection during a dash from a climbing or falling state.
-
 ## Hard Rules
 
-- Preserve unrequested movement, input, damage, camera and collision rules. Separate the motion root, collider and visible body. Effects may follow contact but cannot move the root.
-- Distinguish observed frames, inferred causes and proposed tuning. A fade cannot establish invulnerability. A diagram loop cannot establish cooldown.
-- Respect existing reduced-motion settings. Keep gameplay cues readable with effects off.
+Preserve unrelated movement, input, damage, camera and collision. Separate root, collider and visual child. Effects follow accepted motion. Respect reduced motion and keep cues readable without effects. A fade cannot prove invulnerability. A loop cannot establish cooldown.
 
 ## Decision Gates
 
-| Request | Read the relevant entry |
-| --- | --- |
-| Reach, steering, chaining or exit speed | [01, 02, 05, 06 · Travel](references/travel.md) |
-| Passing through a target or following a wall | [03, 04 · Contact](references/contact.md) |
-| Equal distance with a different rhythm | [07–09 · Timing](references/timing.md) |
-| Jump order, gravity or refills | [10–12 · Air](references/air.md) |
-| Shape, silhouettes or dust | [13–15 · Feedback](references/feedback.md) |
+Read only relevant recipes. Wall sliding redirects a burst, distinct from climbing or falling.
+
+- [01 02 05 06 Range, steering, chains, momentum](references/travel.md)
+- [03 04 Phasing, wall slide](references/contact.md)
+- [07 08 09 Speed profiles](references/timing.md)
+- [10 11 12 Air dash, jump, reset](references/air.md)
+- [13 14 15 Stretch, afterimages, dust](references/feedback.md)
 
 ## Execution Steps
 
-1. Locate launch, contact, exit and recovery. For footage, track the solid body against fixed landmarks. For analysis alone, report evidence and stop.
-2. Inspect the controller or rig. Fix the intended distance metric, time, collision responses and charge rules. Use [execution](references/execution.md) for integration and tests.
-3. Implement the requested entries in project conventions. For the wall demo combine 04 with 13 and the [contact poses](references/feedback.md#wall-contact-poses). For a visual-only request use existing events.
-4. Replay the same input with effects on and off. Inspect interruptions and reversal. Use the [study](references/study.md) for measured frames or a complete gallery.
+1. Trace launch, contact, exit and recovery. Measure the solid body against fixed landmarks. Separate [source frames](references/study.md) from Blender frames. Use the [panel map](references/study.md#panel-map) for IDs or galleries. Analysis stops at evidence and hypotheses.
+2. Inspect the controller or rig. Pin distance, time and collision rules. Log charge grants, eligible inputs and launches. Use state transitions to time first support, success and exit separately. Read [integration](references/execution.md) when changing controllers or rigs. For visuals use existing events. Pair 04 with [13 contact poses](references/feedback.md#wall-contact-poses) for wall demos.
+3. Replay identical input with effects on and off. Check boundaries, interruption and reversal.
 
 ## Output Contract
 
-Return the selected IDs, changed behavior, preserved constraints and actual verification. Label untested cases. With no target project, offer portable steps or keyframes.
-
-## References
-
-Use the [panel map](references/study.md#panel-map) for numeric requests. Keep original frame numbers separate from the Blender reconstruction.
+Report IDs, changes, preserved rules, checks and untested cases. Label proposed tuning. Without a project, give portable steps or keyframes.

@@ -4,7 +4,7 @@
 
 > Inspired by [Daniel Davis’s animated breakdown of dash mechanics](https://www.linkedin.com/feed/update/urn:li:activity:7539063683952463872/). Each example below was built and animated in Blender for this project.
 
-**v0.1** · [Gallery](#gallery-of-15-dash-techniques) · [Play Dash Lab](#interactive-demo) · [Blender](#blender-studies) · [Install](#install) · [Try a prompt](#try-a-prompt) · [Text walkthrough](skills/dash-mechanics/references/study.md) · [MIT License](LICENSE)
+**v1.0.0** · [Gallery](#gallery-of-15-dash-techniques) · [Play Dash Lab](#interactive-demo) · [Compare in Relay](#relay) · [Blender](#blender-studies) · [Install](#install) · [Try a prompt](#try-a-prompt) · [Text walkthrough](skills/dash-mechanics/references/study.md) · [MIT License](LICENSE)
 
 ## Wall sliding at half speed
 
@@ -21,6 +21,17 @@ Download [Dash Lab](demo/index.html) with **Download raw file** or open `demo/in
 Pause **Wall sliding** at 0.66 s, then scrub to 0.73 s. Press **E** to compare the compressed and stretched silhouettes with the original cube while the movement stays fixed. Choose **Speed comparison** to race three curves over the same distance.
 
 [Controls and source guide](demo/README.md)
+
+## Relay
+
+**Can five milliseconds change where you land?** Watch two runs of the same jump. The left pilot presses dash at 1,000 ms. The right pilot waits one more physics step. Only the second press survives the cooldown.
+
+[![Side-by-side crystal crossing. At 1,340 ms the left pilot is falling with one charge while the right pilot is dashing toward the ledge.](media/relay.jpg)](demo/Relay.html)
+
+[Download Relay](demo/Relay.html) with **Download raw file** and open it offline in a WebGL 2 browser. Select **Start** and **Play** for normal speed, or advance in 5 ms steps.
+
+- **Crystal reset** · Choose **Ledge** and step through **Support**, **Goal** and **Exit**. The pilot can land and reach the goal while the dash is still active.
+- **Wall slide** · Select **Stretch** to compare the rigid and animated cubes at 730 ms. The visible shell stretches to 1.55 times its length. The two movement traces match.
 
 ## Gallery of 15 dash techniques
 
